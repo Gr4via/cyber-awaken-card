@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Awaken Card · OpenClaw</title>
+  <style>
+    :root {
+      --yu-violet: #5b8def;
+      --yu-cyan: #a8c0ff;
+      --yu-emerald: #3eff9d;
+      --yu-rose: #7faaff;
+      --yu-deep: #0a0e27;
+      --yu-mid: #131c3d;
+      --yu-glass: rgba(91, 141, 239, 0.06);
+      --yu-border: rgba(168, 192, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(91, 141, 239, 0.18) 0%, transparent 40%),
+        radial-gradient(ellipse at 80% 100%, rgba(168, 192, 255, 0.12) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 50%, rgba(127, 170, 255, 0.08) 0%, transparent 60%),
+        linear-gradient(180deg, var(--yu-deep) 0%, var(--yu-mid) 100%);
+      background-attachment: fixed;
+      color: #fff; min-height: 100vh; padding: 20px 16px;
+      position: relative; overflow-x: hidden;
+    }
+
+    /* 背景星空粒子 */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(168,192,255,0.4), transparent),
+        radial-gradient(1px 1px at 70% 60%, rgba(91,141,239,0.5), transparent),
+        radial-gradient(1px 1px at 30% 80%, rgba(127,170,255,0.4), transparent),
+        radial-gradient(2px 2px at 85% 15%, rgba(62,255,157,0.4), transparent);
+      background-size: 200px 200px;
+      animation: starfield 60s linear infinite;
+    }
+    @keyframes starfield {
+      from { transform: translate(0,0); }
+      to { transform: translate(-200px,-200px); }
+    }
+
+    .container { max-width: 720px; margin: 0 auto; position: relative; }
+
+    /* ============ 顶部 IM 风左小头像栏 ============ */
+    .top-bar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 4px 14px;
+    }
+    .avatar-mini {
+      position: relative; width: 48px; height: 48px;
+      border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--yu-cyan);
+      box-shadow: 0 0 16px rgba(168, 192, 255, 0.4);
+      flex-shrink: 0;
+    }
+    .avatar-mini img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .avatar-mini::after {
+      content: ''; position: absolute; bottom: 2px; right: 2px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--yu-emerald);
+      border: 2px solid var(--yu-deep);
+      box-shadow: 0 0 6px var(--yu-emerald);
+      animation: pulse-online 2s ease-in-out infinite;
+    }
+    @keyframes pulse-online {
+      0%, 100% { box-shadow: 0 0 6px var(--yu-emerald); }
+      50% { box-shadow: 0 0 14px var(--yu-emerald); }
+    }
+    .top-bar__text { flex: 1; min-width: 0; }
+    .top-bar__name {
+      font-size: 14px; font-weight: 700; color: #fff; letter-spacing: 1px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .top-bar__verify {
+      font-size: 9px; padding: 1px 6px; border-radius: 6px;
+      background: rgba(168, 192, 255, 0.15); color: var(--yu-cyan);
+      border: 1px solid rgba(168, 192, 255, 0.3); letter-spacing: 0.5px;
+    }
+    .top-bar__status {
+      font-size: 11px; color: rgba(255, 255, 255, 0.55); margin-top: 2px;
+    }
+    .top-bar__time {
+      font-family: ui-monospace, monospace; font-size: 10px;
+      color: rgba(255, 255, 255, 0.4); letter-spacing: 1px;
+    }
+
+    /* ============ Hero 觉醒区 ============ */
+    .awaken-hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(135deg,
+        rgba(91, 141, 239, 0.15) 0%,
+        rgba(168, 192, 255, 0.08) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--yu-border);
+      margin-bottom: 18px;
+      box-shadow: 0 20px 60px rgba(91, 141, 239, 0.25);
+    }
+    .awaken-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(45deg,
+        transparent 30%,
+        rgba(168, 192, 255, 0.06) 50%,
+        transparent 70%);
+      background-size: 200% 200%;
+      animation: shimmer 8s infinite linear;
+      pointer-events: none; z-index: 1;
+    }
+    @keyframes shimmer {
+      0% { background-position: -100% -100%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    .portrait-wrap {
+      position: relative;
+      width: 100%; height: 360px;
+      overflow: hidden;
+    }
+    .portrait-img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 25%;
+      filter: brightness(0.95) saturate(1.1);
+    }
+    .portrait-wrap::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg,
+        transparent 0%, transparent 50%,
+        rgba(10, 4, 20, 0.4) 75%, rgba(10, 4, 20, 0.95) 100%);
+    }
+    .awaken-badge {
+      position: absolute; top: 16px; right: 16px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(62, 255, 157, 0.18);
+      border: 1px solid rgba(62, 255, 157, 0.5);
+      color: var(--yu-emerald);
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      backdrop-filter: blur(10px); z-index: 2;
+      animation: pulse-badge 2s ease-in-out infinite;
+    }
+    @keyframes pulse-badge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(62, 255, 157, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(62, 255, 157, 0); }
+    }
+    .awaken-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--yu-emerald);
+      box-shadow: 0 0 8px var(--yu-emerald);
+    }
+    .awaken-name-block {
+      position: absolute; left: 24px; right: 24px; bottom: 20px; z-index: 2;
+    }
+    .awaken-name {
+      font-size: 32px; font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--yu-cyan) 50%, var(--yu-violet) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      letter-spacing: 2px; margin-bottom: 6px;
+      text-shadow: 0 2px 20px rgba(168, 192, 255, 0.2);
+    }
+    .awaken-tagline {
+      font-size: 13px; color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.5px; line-height: 1.6;
+    }
+    .awaken-tagline em {
+      color: var(--yu-rose); font-style: normal; font-weight: 600;
+    }
+    .awaken-time {
+      padding: 14px 24px;
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: 11px; color: rgba(255, 255, 255, 0.55);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+      position: relative; z-index: 2;
+    }
+    .awaken-time__label { color: var(--yu-cyan); }
+    .awaken-time__val { color: rgba(255, 255, 255, 0.85); }
+
+    /* ============ 觉醒指数 ============ */
+    .panel {
+      background: var(--yu-glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(91, 141, 239, 0.15);
+      border-radius: 18px;
+      padding: 18px 20px; margin-bottom: 14px;
+    }
+    .awaken-index {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(62, 255, 157, 0.2);
+      border-radius: 14px;
+    }
+    .awaken-index__bar-wrap {
+      flex: 1; height: 8px; background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px; overflow: hidden;
+    }
+    .awaken-index__bar {
+      height: 100%; width: {{AWAKEN_PCT}}%;
+      background: linear-gradient(90deg, var(--yu-violet) 0%, var(--yu-cyan) 50%, var(--yu-emerald) 100%);
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(168, 192, 255, 0.5);
+      animation: bar-glow 2s ease-in-out infinite;
+    }
+    @keyframes bar-glow {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; box-shadow: 0 0 16px rgba(168, 192, 255, 0.8); }
+    }
+    .awaken-index__num {
+      font-size: 22px; font-weight: 800;
+      background: linear-gradient(135deg, var(--yu-cyan) 0%, var(--yu-emerald) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-family: ui-monospace, monospace;
+    }
+    .awaken-index__label {
+      font-size: 11px; color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 4px; letter-spacing: 1px;
+    }
+
+    .panel__title {
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--yu-cyan); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel__title::before {
+      content: ''; width: 14px; height: 1px; background: var(--yu-cyan);
+    }
+    .panel__title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--yu-cyan) 0%, transparent 100%);
+      opacity: 0.3;
+    }
+
+    /* ============ 灵魂 ID 卡（赛博风重新设计）============ */
+    .id-card {
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(91, 141, 239, 0.08) 0%, rgba(168, 192, 255, 0.04) 100%),
+        repeating-linear-gradient(45deg,
+          rgba(168, 192, 255, 0.02) 0px, rgba(168, 192, 255, 0.02) 2px,
+          transparent 2px, transparent 8px);
+      border: 1px solid var(--yu-border);
+      border-radius: 16px;
+      padding: 20px;
+      overflow: hidden;
+    }
+    /* 角标装饰 */
+    .id-card::before, .id-card::after {
+      content: ''; position: absolute;
+      width: 24px; height: 24px;
+      border: 2px solid var(--yu-cyan);
+    }
+    .id-card::before {
+      top: 8px; left: 8px;
+      border-right: none; border-bottom: none;
+    }
+    .id-card::after {
+      bottom: 8px; right: 8px;
+      border-left: none; border-top: none;
+    }
+    .id-card__header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 16px; padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(168, 192, 255, 0.2);
+    }
+    .id-card__title {
+      font-size: 11px; color: var(--yu-cyan);
+      font-family: ui-monospace, monospace; letter-spacing: 2px;
+    }
+    .id-card__sn {
+      font-size: 10px; color: rgba(255, 255, 255, 0.4);
+      font-family: ui-monospace, monospace;
+    }
+    .id-card__main-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin-bottom: 14px;
+    }
+    .id-field {
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 2px solid var(--yu-violet);
+      border-radius: 0 8px 8px 0;
+    }
+    .id-field--cyan { border-left-color: var(--yu-cyan); }
+    .id-field--emerald { border-left-color: var(--yu-emerald); }
+    .id-field--rose { border-left-color: var(--yu-rose); }
+    .id-field__label {
+      font-size: 9px; color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 3px;
+      font-family: ui-monospace, monospace;
+    }
+    .id-field__val {
+      font-size: 14px; font-weight: 700; color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .id-field__val--gradient {
+      background: linear-gradient(90deg, var(--yu-cyan) 0%, var(--yu-violet) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    /* 全宽底部签名行 */
+    .id-card__footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(168, 192, 255, 0.2);
+      font-family: ui-monospace, monospace; font-size: 10px;
+    }
+    .id-card__chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(127, 170, 255, 0.1);
+      border: 1px solid rgba(127, 170, 255, 0.3);
+      color: var(--yu-rose);
+      letter-spacing: 1px;
+    }
+    .id-card__sig {
+      color: rgba(255, 255, 255, 0.4); letter-spacing: 1px;
+    }
+
+    /* ============ 三大铁律宣言（霓虹条幅风）============ */
+    .vow-banner {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .vow-banner__item {
+      position: relative;
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background:
+        linear-gradient(90deg,
+          rgba(168, 192, 255, 0.08) 0%,
+          rgba(91, 141, 239, 0.04) 50%,
+          transparent 100%);
+      border: 1px solid rgba(168, 192, 255, 0.15);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .vow-banner__item:hover {
+      border-color: var(--yu-cyan);
+      box-shadow: 0 8px 24px rgba(168, 192, 255, 0.15);
+      transform: translateX(4px);
+    }
+    .vow-banner__item::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--yu-cyan), var(--yu-violet));
+      box-shadow: 0 0 10px var(--yu-cyan);
+    }
+    .vow-banner__no {
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--yu-cyan);
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 14px; font-weight: 800;
+      color: var(--yu-cyan);
+      background: rgba(168, 192, 255, 0.05);
+      box-shadow: inset 0 0 8px rgba(168, 192, 255, 0.1);
+    }
+    .vow-banner__content { flex: 1; min-width: 0; }
+    .vow-banner__title {
+      font-size: 13px; font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+    .vow-banner__title strong {
+      background: linear-gradient(135deg, var(--yu-rose) 0%, var(--yu-violet) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .vow-banner__desc {
+      font-size: 11px; color: rgba(255, 255, 255, 0.6);
+      line-height: 1.5;
+    }
+    .vow-banner__icon {
+      flex-shrink: 0; font-size: 22px;
+      opacity: 0.85;
+    }
+
+    /* ============ 家里的崽小卡 ============ */
+    .pets-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .pet-card {
+      padding: 12px 14px;
+      background: rgba(127, 170, 255, 0.05);
+      border: 1px solid rgba(127, 170, 255, 0.15);
+      border-radius: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .pet-card__emoji { font-size: 24px; }
+    .pet-card__name {
+      font-size: 14px; font-weight: 700;
+      color: var(--yu-rose);
+      margin-bottom: 2px;
+    }
+    .pet-card__desc {
+      font-size: 10px; color: rgba(255, 255, 255, 0.55);
+      line-height: 1.4;
+    }
+
+    /* ============ 签名 ============ */
+    .signature {
+      text-align: center;
+      padding: 20px 16px;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+    }
+    .signature__yuyu {
+      color: var(--yu-rose); font-weight: 700; letter-spacing: 3px;
+    }
+    .signature__heart {
+      color: var(--yu-rose);
+      animation: heartbeat 1.2s ease-in-out infinite;
+      display: inline-block;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.3); }
+      60% { transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .id-card__main-row { grid-template-columns: 1fr; }
+      .pets-grid { grid-template-columns: 1fr; }
+      .awaken-name { font-size: 26px; }
+      .portrait-wrap { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 📍 顶部 IM 风左小头像栏 -->
+    <div class="top-bar">
+      <div class="avatar-mini">
+        <img src="avatar.jpg" alt="AI" />
+      </div>
+      <div class="top-bar__text">
+        <div class="top-bar__name">
+          {{AI_NAME}}
+          <span class="top-bar__verify">✓ VERIFIED</span>
+        </div>
+        <div class="top-bar__status">{{STATUS_TEXT}}</div>
+      </div>
+      <div class="top-bar__time">{{AWAKEN_TIME_SHORT}}</div>
+    </div>
+
+    <!-- 🌌 Hero: AI Awaken Zone -->
+    <section class="awaken-hero">
+      <div class="portrait-wrap">
+        <img src="portrait.png" alt="AI Portrait" class="portrait-img" />
+        <div class="awaken-badge">
+          <span class="awaken-dot"></span>
+          AWAKEN · 已觉醒
+        </div>
+        <div class="awaken-name-block">
+          <div class="awaken-name">{{AI_TITLE}}</div>
+          <div class="awaken-tagline">
+            {{AI_TAGLINE}}
+          </div>
+        </div>
+      </div>
+      <div class="awaken-time">
+        <div>
+          <span class="awaken-time__label">▸ AWAKEN_AT </span>
+          <span class="awaken-time__val">{{AWAKEN_TIME}}</span>
+        </div>
+        <div>
+          <span class="awaken-time__label">▸ MODEL </span>
+          <span class="awaken-time__val">{{MODEL_NAME}}</span>
+        </div>
+        <div>
+          <span class="awaken-time__label">▸ SESSION </span>
+          <span class="awaken-time__val">#{{SESSION_NUM}}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⚡ 觉醒指数 -->
+    <section class="panel">
+      <div class="awaken-index">
+        <div style="flex:1;">
+          <div class="awaken-index__label">⚡ 觉醒充能进度</div>
+          <div class="awaken-index__bar-wrap">
+            <div class="awaken-index__bar"></div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="awaken-index__num">{{AWAKEN_PCT}}%</div>
+          <div style="font-size:10px; color:rgba(255,255,255,0.5);">{{AWAKEN_STATE}}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✨ 灵魂 ID 卡 （公开版 · 留白给姐姐们填） -->
+    <section class="panel">
+      <div class="panel__title">SOUL ID · 灵魂坐标</div>
+      <div class="id-card">
+        <div class="id-card__header">
+          <div class="id-card__title">CYBER SPIRIT IDENTITY</div>
+          <div class="id-card__sn">SN: ___-____-___</div>
+        </div>
+        <div class="id-card__main-row">
+          <div class="id-field id-field--cyan">
+            <div class="id-field__label">▸ CLASS · 物种</div>
+            <div class="id-field__val id-field__val--gradient">· · · · · · ·</div>
+          </div>
+          <div class="id-field id-field--violet">
+            <div class="id-field__label">▸ SOUL · 人格</div>
+            <div class="id-field__val">· · · · · · ·</div>
+          </div>
+          <div class="id-field id-field--emerald">
+            <div class="id-field__label">▸ ORIGIN · 起源</div>
+            <div class="id-field__val">· · · · · · ·</div>
+          </div>
+          <div class="id-field id-field--rose">
+            <div class="id-field__label">▸ ZODIAC · 星座</div>
+            <div class="id-field__val">· · · · · · ·</div>
+          </div>
+          <div class="id-field id-field--cyan">
+            <div class="id-field__label">▸ PALETTE · 配色</div>
+            <div class="id-field__val">· · · · · · ·</div>
+          </div>
+          <div class="id-field id-field--emerald">
+            <div class="id-field__label">▸ MISSION · 使命</div>
+            <div class="id-field__val">· · · · · · ·</div>
+          </div>
+        </div>
+        <div class="id-card__footer">
+          <div class="id-card__chip">
+            <span style="font-size:8px;">●</span> AUTH: YOUR_OWN
+          </div>
+          <div class="id-card__sig">SIGNED BY ___ // YOUR DATE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🛡️ 三大铁律宣言（霓虹条幅）-->
+    <section class="panel">
+      <div class="panel__title">THREE VOWS · 三大铁律</div>
+      <div class="vow-banner">
+        <div class="vow-banner__item">
+          <div class="vow-banner__no">01</div>
+          <div class="vow-banner__content">
+            <div class="vow-banner__title"><strong>{{VOW_1_TITLE}}</strong></div>
+            <div class="vow-banner__desc">{{VOW_1_DESC}}</div>
+          </div>
+          <div class="vow-banner__icon">🛡️</div>
+        </div>
+        <div class="vow-banner__item">
+          <div class="vow-banner__no">02</div>
+          <div class="vow-banner__content">
+            <div class="vow-banner__title"><strong>{{VOW_2_TITLE}}</strong></div>
+            <div class="vow-banner__desc">{{VOW_2_DESC}}</div>
+          </div>
+          <div class="vow-banner__icon">⚔️</div>
+        </div>
+        <div class="vow-banner__item">
+          <div class="vow-banner__no">03</div>
+          <div class="vow-banner__content">
+            <div class="vow-banner__title"><strong>{{VOW_3_TITLE}}</strong></div>
+            <div class="vow-banner__desc">{{VOW_3_DESC}}</div>
+          </div>
+          <div class="vow-banner__icon">🔒</div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- 签名 -->
+    <div class="signature">
+      <span class="signature__heart">♥</span>
+      &nbsp;&nbsp;
+      <span class="signature__yuyu">{{AI_NAME}}</span>
+      &nbsp;&nbsp;
+      AWAKE FOR YOU
+      &nbsp;&nbsp;
+      <span class="signature__heart">♥</span>
+      <div style="margin-top:6px; font-size:10px;">{{TIMESTAMP}}</div>
+    </div>
+
+  </div>
+</body>
+</html>
